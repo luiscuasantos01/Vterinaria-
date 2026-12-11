@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente REST - Veterinaria</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #2c3e50; }
+        h1 { margin-top: 0; color: #1a3c5e; }
+        .subtitle { color: #5d6d7e; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .card h2 { margin-top: 0; font-size: 1.15rem; border-bottom: 2px solid #5dade2; padding-bottom: 8px; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        input, select { padding: 8px; border: 1px solid #ccd1d9; border-radius: 5px; font-size: 0.9rem; }
+        button { padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background: #2980b9; color: #fff; }
+        .btn-success { background: #27ae60; color: #fff; }
+        .btn-danger { background: #e74c3c; color: #fff; padding: 5px 10px; font-size: 0.8rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th, td { border-bottom: 1px solid #e5e8ec; padding: 8px; text-align: left; }
+        th { background: #2c3e50; color: #fff; }
+        pre { background: #1e272e; color: #0be881; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <h1>Cliente HTML/JS del Servicio REST - Cl&iacute;nica Veterinaria</h1>
+    <p class="subtitle">Consume los endpoints JSON <code>/api/duenos</code> y <code>/api/mascotas</code> mediante <code>fetch()</code>.</p>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Due&ntilde;os / Clientes (GET / POST / DELETE)</h2>
+            <div class="form-row">
+                <input id="dNombre" type="text" placeholder="Nombre completo *" required>
+                <input id="dTelefono" type="text" placeholder="Tel&eacute;fono">
+                <input id="dEmail" type="email" placeholder="Correo">
+                <input id="dCiudad" type="text" placeholder="Ciudad">
+                <button class="btn-success" onclick="crearDueno()">+ Crear v&iacute;a POST</button>
+                <button class="btn-primary" onclick="cargarDuenos()">Actualizar GET</button>
+            </div>
+            <table><caption>Due&ntilde;os</caption>
+                <thead>
+                    <tr><th>ID</th><th>Nombre</th><th>Tel&eacute;fono</th><th>Ciudad</th><th>Acci&oacute;n</th></tr>
+                </thead>
+                <tbody id="tablaDuenos"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Mascotas (GET / POST / DELETE)</h2>
+            <div class="form-row">
+                <input id="mNombre" type="text" placeholder="Nombre mascota *" required>
+                <input id="mEspecie" type="text" placeholder="Especie *" required>
+                <input id="mRaza" type="text" placeholder="Raza">
+                <input id="mColor" type="text" placeholder="Color">
+                <select id="mDuenoId"></select>
+                <button class="btn-success" onclick="crearMascota()">+ Crear v&iacute;a POST</button>
+                <button class="btn-primary" onclick="cargarMascotas()">Actualizar GET</button>
+            </div>
+            <table><caption>Mascotas</caption>
+                <thead>
+                    <tr><th>ID</th><th>Nombre</th><th>Especie</th><th>Due&ntilde;o</th><th>Acci&oacute;n</th></tr>
+                </thead>
+                <tbody id="tablaMascotas"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+        <h2>&Uacute;ltima respuesta del Servicio REST (<span id="statusHttp">Esperando petici&oacute;n...</span>)</h2>
+        <pre id="jsonLog">{}</pre>
+    </div>
+
+    <script>
+        const BASE_URL = window.location.pathname.replace(/\/cliente-rest\.html.*$/, '') + '/api';
+
+        function mostrarLog(status, data) {
+            document.getElementById('statusHttp').textContent = 'HTTP ' + status;
+            document.getElementById('jsonLog').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function cargarDuenos() {
+            const res = await fetch(BASE_URL + '/duenos');
+            const data = await res.json();
+            mostrarLog(res.status, data);
+
+            const tbody = document.getElementById('tablaDuenos');
+            const select = document.getElementById('mDuenoId');
+            tbody.innerHTML = '';
+            select.innerHTML = '<option value="">-- Due&ntilde;o (opcional) --</option>';
+
+            data.forEach(d => {
+                tbody.innerHTML += `<tr>
+                    <td>${d.id}</td>
+                    <td>${d.nombre || ''}</td>
+                    <td>${d.telefono || ''}</td>
+                    <td>${d.ciudad || ''}</td>
+                    <td><button class="btn-danger" onclick="eliminarDueno(${d.id})">Eliminar</button></td>
+                </tr>`;
+                select.innerHTML += `<option value="${d.id}">${d.nombre}</option>`;
+            });
+        }
+
+        async function crearDueno() {
+            const payload = {
+                nombre: document.getElementById('dNombre').value.trim(),
+                telefono: document.getElementById('dTelefono').value.trim(),
+                email: document.getElementById('dEmail').value.trim(),
+                ciudad: document.getElementById('dCiudad').value.trim()
+            };
+            const res = await fetch(BASE_URL + '/duenos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const text = await res.text();
+            mostrarLog(res.status, text ? JSON.parse(text) : { mensaje: 'Error al crear' });
+            if (res.ok) {
+                document.getElementById('dNombre').value = '';
+                document.getElementById('dTelefono').value = '';
+                document.getElementById('dEmail').value = '';
+                document.getElementById('dCiudad').value = '';
+                cargarDuenos();
+            }
+        }
+
+        async function eliminarDueno(id) {
+            const res = await fetch(BASE_URL + '/duenos/' + id, { method: 'DELETE' });
+            mostrarLog(res.status, { eliminado: id });
+            cargarDuenos();
+        }
+
+        async function cargarMascotas() {
+            const res = await fetch(BASE_URL + '/mascotas');
+            const data = await res.json();
+            mostrarLog(res.status, data);
+
+            const tbody = document.getElementById('tablaMascotas');
+            tbody.innerHTML = '';
+            data.forEach(m => {
+                tbody.innerHTML += `<tr>
+                    <td>${m.id}</td>
+                    <td>${m.nombre || ''}</td>
+                    <td>${m.especie || ''}</td>
+                    <td>${m.duenoNombre || '-'}</td>
+                    <td><button class="btn-danger" onclick="eliminarMascota(${m.id})">Eliminar</button></td>
+                </tr>`;
+            });
+        }
+
+        async function crearMascota() {
+            const duenoVal = document.getElementById('mDuenoId').value;
+            const payload = {
+                nombre: document.getElementById('mNombre').value.trim(),
+                especie: document.getElementById('mEspecie').value.trim(),
+                raza: document.getElementById('mRaza').value.trim(),
+                color: document.getElementById('mColor').value.trim(),
+                duenoId: duenoVal ? parseInt(duenoVal, 10) : null
+            };
+            const res = await fetch(BASE_URL + '/mascotas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const text = await res.text();
+            mostrarLog(res.status, text ? JSON.parse(text) : { mensaje: 'Error al crear' });
+            if (res.ok) {
+                document.getElementById('mNombre').value = '';
+                document.getElementById('mEspecie').value = '';
+                document.getElementById('mRaza').value = '';
+                document.getElementById('mColor').value = '';
+                cargarMascotas();
+            }
+        }
+
+        async function eliminarMascota(id) {
+            const res = await fetch(BASE_URL + '/mascotas/' + id, { method: 'DELETE' });
+            mostrarLog(res.status, { eliminado: id });
+            cargarMascotas();
+        }
+
+        cargarDuenos();
+        cargarMascotas();
+    </script>
+</body>
+</html>
+

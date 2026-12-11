@@ -1,0 +1,124 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui"
+      lang="#{localeBean.locale.language}">
+<f:view locale="#{localeBean.locale}">
+<h:head>
+    <title>#{msg['duenos_page_title']}</title>
+    <style>body { padding: 20px; background-color: #f8f9fa; font-family: Arial, sans-serif; }</style>
+</h:head>
+<h:body>
+
+    <ui:include src="menu.xhtml" />
+
+    <h2>#{msg['duenos_heading']}</h2>
+
+    <h:form id="formDuenos">
+        <p:growl id="msgs" showDetail="true"/>
+
+        <div class="ui-g">
+            <div class="ui-g-12 ui-md-4">
+                <p:panel header="#{msg['duenos_panel_title']}">
+                    <h:panelGrid columns="2" cellpadding="5" style="width: 100%;">
+
+                        <p:outputLabel for="txtNombre" value="#{msg['duenos_name']}"/>
+                        <p:inputText id="txtNombre" value="#{duenoBacking.dueno.nombre}"
+                                     required="true" placeholder="Ej. Juan PÃ©rez" style="width:95%"/>
+
+                        <p:outputLabel for="txtTelefono" value="#{msg['duenos_phone']}"/>
+                        <p:inputText id="txtTelefono" value="#{duenoBacking.dueno.telefono}"
+                                     placeholder="555-1234" style="width:95%"
+                                     validatorMessage="TelÃ©fono: mÃ­nimo 7 y mÃ¡ximo 15 caracteres">
+                            <f:validateLength minimum="7" maximum="15"/>
+                        </p:inputText>
+
+                        <p:outputLabel for="txtEmail" value="#{msg['duenos_email']}"/>
+                        <p:inputText id="txtEmail" value="#{duenoBacking.dueno.email}"
+                                     placeholder="correo@ejemplo.com" style="width:95%"
+                                     validatorMessage="Formato de correo invÃ¡lido">
+                            <f:validateRegex pattern="^$|^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"/>
+                        </p:inputText>
+
+                        <p:outputLabel for="txtDireccion" value="#{msg['duenos_address']}"/>
+                        <p:inputText id="txtDireccion" value="#{duenoBacking.dueno.direccion}"
+                                     placeholder="Calle y nÃºmero" style="width:95%"/>
+
+                        <p:outputLabel for="txtCiudad" value="#{msg['duenos_city']}"/>
+                        <p:inputText id="txtCiudad" value="#{duenoBacking.dueno.ciudad}"
+                                     placeholder="Toluca" style="width:95%"/>
+
+                    </h:panelGrid>
+
+                    <div style="margin-top:15px; text-align: center;">
+                        <p:commandButton value="#{msg['duenos_btn_save']}"
+                                         action="#{duenoBacking.guardar}"
+                                         update="formDuenos"
+                                         icon="pi pi-user-plus"
+                                         styleClass="ui-button-info"/>
+                        <p:commandButton value="#{msg['duenos_btn_new']}"
+                                         action="#{duenoBacking.nuevo}"
+                                         update="formDuenos"
+                                         icon="pi pi-refresh"
+                                         styleClass="ui-button-secondary"
+                                         style="margin-left:10px;"
+                                         process="@this"/>
+                    </div>
+                </p:panel>
+            </div>
+
+            <div class="ui-g-12 ui-md-8">
+                <p:dataTable var="d" value="#{duenoBacking.duenos}"
+                             paginator="true" rows="8"
+                             emptyMessage="#{msg['duenos_empty']}">
+
+                    <p:column headerText="#{msg['duenos_col_name']}" filterBy="#{d.nombre}" filterMatchMode="contains">
+                        <h:outputText value="#{d.nombre}" />
+                    </p:column>
+
+                    <p:column headerText="#{msg['duenos_col_phone']}">
+                        <h:outputText value="#{d.telefono}" />
+                    </p:column>
+
+                    <p:column headerText="#{msg['duenos_col_email']}">
+                        <h:outputText value="#{d.email}" />
+                    </p:column>
+
+                    <p:column headerText="#{msg['duenos_col_city']}">
+                        <h:outputText value="#{d.ciudad}" />
+                    </p:column>
+
+                    <p:column headerText="#{msg['duenos_col_actions']}" width="100" style="text-align: center;">
+                        <p:commandButton icon="pi pi-pencil"
+                                         action="#{duenoBacking.editar(d)}"
+                                         update="formDuenos"
+                                         styleClass="ui-button-rounded ui-button-success"
+                                         style="margin-right:5px;"
+                                         process="@this"/>
+                        <p:commandButton icon="pi pi-trash"
+                                         action="#{duenoBacking.eliminar(d)}"
+                                         update="formDuenos"
+                                         styleClass="ui-button-rounded ui-button-danger"
+                                         process="@this">
+                            <p:confirm header="#{msg['duenos_confirm_header']}"
+                                       message="#{msg['duenos_confirm_msg']}"
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </div>
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+            <p:commandButton value="#{msg['btn_no']}" type="button" styleClass="ui-confirm-dialog-no ui-button-flat"/>
+            <p:commandButton value="#{msg['btn_yes_delete']}" type="button" styleClass="ui-confirm-dialog-yes ui-button-danger"/>
+        </p:confirmDialog>
+
+    </h:form>
+</h:body>
+</f:view>
+</html>
+

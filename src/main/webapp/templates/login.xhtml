@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Veterinaria - Iniciar Sesión</title>
+    <style>
+        body { background-color: #f4f7f6; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 350px; }
+        .text-center { text-align: center; margin-bottom: 20px; }
+    </style>
+</h:head>
+<h:body>
+    <div class="login-container">
+        <h:form>
+            <p:growl id="growl" showDetail="true" life="3000" />
+            
+            <div class="text-center">
+                <h2>🐾 Control Veterinario</h2>
+                <p>Ingresa tus credenciales de acceso</p>
+            </div>
+            <div class="field" style="margin-bottom: 15px;">
+                <p:outputLabel for="username" value="Correo Electrónico:" style="display:block; margin-bottom:5px;"/>
+                <p:inputText id="username" value="#{loginBean.mail}" required="true" style="width:100%"/>
+            </div>
+            <div class="field" style="margin-bottom: 20px;">
+                <p:outputLabel for="password" value="Contraseña:" style="display:block; margin-bottom:5px;"/>
+                <p:password id="password" value="#{loginBean.password}" required="true" style="width:100%"/>
+            </div>
+            <p:commandButton value="Iniciar Sesión" action="#{loginBean.login}" update="growl" style="width:100%; background-color: #2c3e50; border: none;"/>
+        </h:form>
+    </div>
+</h:body>
+</html>

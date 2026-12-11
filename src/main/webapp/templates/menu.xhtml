@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      lang="#{localeBean.locale.language}">
+<f:view locale="#{localeBean.locale}">
+<h:head>
+    <title>#{msg['app_title']}</title>
+    <meta charset="UTF-8"/>
+    <style>
+        .navbar-vet {
+            background-color: #2c3e50 !important;
+            border: none !important;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .navbar-vet .ui-menuitem-text {
+            color: white !important;
+        }
+        .navbar-vet .ui-icon {
+            color: #5dade2 !important;
+        }
+        .options-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .lang-toggle {
+            display: flex;
+            gap: 4px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            padding: 3px;
+        }
+        .welcome-bar {
+            background: #f4f6f8;
+            border: 1px solid #e3e7ed;
+            border-radius: 5px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+        .welcome-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .welcome-row svg {
+            width: 30px;
+            height: 30px;
+            color: #5dade2;
+            flex-shrink: 0;
+        }
+        .welcome-heading {
+            margin: 0 0 4px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .welcome-sub {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #6b7686;
+        }
+    </style>
+</h:head>
+<h:body>
+    <h:form id="formMenu">
+        <p:menubar styleClass="navbar-vet">
+            <p:menuitem value="🐾 #{msg['menu_pets']}" outcome="/templates/mascotas.xhtml"/>
+<p:menuitem value="👥 #{msg['menu_clients']}" outcome="/templates/duenos.xhtml"/>
+<p:menuitem value="📋 #{msg['menu_records']}" outcome="/templates/historial.xhtml"/>
+<p:menuitem value="⚙️ #{msg['menu_users']}" outcome="/templates/Usuarios.xhtml"/>
+            <f:facet name="options">
+                <div class="options-wrap">
+                    <div class="lang-toggle">
+                        <p:commandButton value="ES" action="#{localeBean.cambiarIdioma('es')}" ajax="false"
+                                         styleClass="ui-button-flat"
+                                         style="color:#{localeBean.locale.language eq 'es' ? '#2c3e50' : 'white'}; background:#{localeBean.locale.language eq 'es' ? '#5dade2' : 'transparent'}; font-weight:bold;"/>
+                        <p:commandButton value="EN" action="#{localeBean.cambiarIdioma('en')}" ajax="false"
+                                         styleClass="ui-button-flat"
+                                         style="color:#{localeBean.locale.language eq 'en' ? '#2c3e50' : 'white'}; background:#{localeBean.locale.language eq 'en' ? '#5dade2' : 'transparent'}; font-weight:bold;"/>
+                        <p:commandButton value="FR" action="#{localeBean.cambiarIdioma('fr')}" ajax="false"
+                                         styleClass="ui-button-flat"
+                                         style="color:#{localeBean.locale.language eq 'fr' ? '#2c3e50' : 'white'}; background:#{localeBean.locale.language eq 'fr' ? '#5dade2' : 'transparent'}; font-weight:bold;"/>
+                    </div>
+                    <p:commandButton value="#{msg['menu_logout']}"
+                                     action="#{loginBean.logout()}"
+                                     ajax="false"
+                                     icon="pi pi-sign-out"
+                                     styleClass="ui-button-flat ui-button-plain"
+                                     style="color:white; font-weight:bold;" />
+                </div>
+            </f:facet>
+        </p:menubar>
+    </h:form>
+
+    <div class="welcome-bar">
+        <div class="welcome-row">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <ellipse cx="12" cy="16.2" rx="6" ry="5"/>
+                <ellipse cx="5.4" cy="9.2" rx="2.3" ry="3"/>
+                <ellipse cx="10" cy="6" rx="2.1" ry="2.8"/>
+                <ellipse cx="14" cy="6" rx="2.1" ry="2.8"/>
+                <ellipse cx="18.6" cy="9.2" rx="2.3" ry="3"/>
+            </svg>
+            <div>
+                <p class="welcome-heading">#{msg['home_title']}</p>
+                <p class="welcome-sub">#{msg['home_message']}</p>
+            </div>
+        </div>
+    </div>
+</h:body>
+</f:view>
+</html>
+

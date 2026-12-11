@@ -1,0 +1,153 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui"
+      lang="#{localeBean.locale.language}">
+<f:view locale="#{localeBean.locale}">
+<h:head>
+    <title>#{msg['mascotas_page_title']}</title>
+    <style>body { padding: 20px; background-color: #f8f9fa; font-family: Arial, sans-serif; }</style>
+</h:head>
+<h:body>
+
+    <ui:include src="menu.xhtml" />
+
+    <h2><i class="pi pi-heart" style="color:#e74c3c; margin-right:8px;"></i>#{msg['mascotas_heading']}</h2>
+
+    <h:form id="formMascotas">
+        <p:growl id="msgs" showDetail="true"/>
+
+        <div class="ui-g">
+            <div class="ui-g-12 ui-md-4">
+                <p:panel header="#{msg['mascotas_panel_title']}">
+                    <h:panelGrid columns="2" cellpadding="5" style="width: 100%;">
+
+                        <p:outputLabel for="txtNombre" value="#{msg['mascotas_name']}"/>
+                        <p:inputText id="txtNombre" value="#{mascotaBacking.mascota.nombre}"
+                                     required="true" placeholder="Ej. Max" style="width:95%"/>
+
+                        <p:outputLabel for="txtEspecie" value="#{msg['mascotas_species']}"/>
+                        <p:inputText id="txtEspecie" value="#{mascotaBacking.mascota.especie}"
+                                     required="true" placeholder="Perro, gato, etc." style="width:95%"/>
+
+                        <p:outputLabel for="txtRaza" value="#{msg['mascotas_breed']}"/>
+                        <p:inputText id="txtRaza" value="#{mascotaBacking.mascota.raza}"
+                                     placeholder="Labrador, SiamÃ©s, etc." style="width:95%"/>
+
+                        <p:outputLabel for="txtSexo" value="#{msg['mascotas_sex']}"/>
+                        <p:selectOneMenu id="txtSexo" value="#{mascotaBacking.mascota.sexo}" style="width:95%">
+                            <f:selectItem itemLabel="#{msg['select_option']}" itemValue="" noSelectionOption="true"/>
+                            <f:selectItem itemLabel="#{msg['mascotas_sex_male']}" itemValue="macho"/>
+                            <f:selectItem itemLabel="#{msg['mascotas_sex_female']}" itemValue="hembra"/>
+                            <f:selectItem itemLabel="#{msg['mascotas_sex_unknown']}" itemValue="desconocido"/>
+                        </p:selectOneMenu>
+
+                        <p:outputLabel for="txtPeso" value="#{msg['mascotas_weight']}"/>
+                        <p:inputNumber id="txtPeso" value="#{mascotaBacking.mascota.pesoKg}"
+                                       placeholder="Ej. 5.5" style="width:95%"/>
+
+                        <p:outputLabel for="txtFecha" value="#{msg['mascotas_birthdate']}"/>
+                        <p:datePicker id="txtFecha" value="#{mascotaBacking.mascota.fechaNacimiento}"
+                                      pattern="dd/MM/yyyy" style="width:95%"/>
+
+                        <p:outputLabel for="txtColor" value="#{msg['mascotas_color']}"/>
+                        <p:inputText id="txtColor" value="#{mascotaBacking.mascota.color}"
+                                     placeholder="Ej. Negro, blanco" style="width:95%"/>
+
+                        <p:outputLabel for="txtEsterilizado" value="#{msg['mascotas_sterilized']}"/>
+                        <p:selectBooleanCheckbox id="txtEsterilizado"
+                                                  value="#{mascotaBacking.mascota.esterilizado}"/>
+
+                        <p:outputLabel for="txtDueno" value="#{msg['mascotas_owner']}"/>
+                        <p:selectOneMenu id="txtDueno" value="#{mascotaBacking.duenoId}"
+                                         required="true" style="width:95%">
+                            <f:selectItem itemLabel="#{msg['mascotas_select_owner']}" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{duenoBacking.duenos}" var="d"
+                                           itemLabel="#{d.nombre}" itemValue="#{d.id}"/>
+                        </p:selectOneMenu>
+
+                    </h:panelGrid>
+
+                    <div style="margin-top:15px; text-align: center;">
+                        <p:commandButton value="#{msg['mascotas_btn_save']}"
+                                         action="#{mascotaBacking.guardar}"
+                                         update="formMascotas"
+                                         icon="pi pi-save"
+                                         styleClass="ui-button-success"/>
+                        <p:commandButton value="#{msg['duenos_btn_new']}"
+                                         action="#{mascotaBacking.nuevo}"
+                                         update="formMascotas"
+                                         icon="pi pi-refresh"
+                                         styleClass="ui-button-secondary"
+                                         style="margin-left:10px;"
+                                         process="@this">
+                            <p:resetInput target="formMascotas"/>
+                        </p:commandButton>
+                    </div>
+                </p:panel>
+            </div>
+
+            <div class="ui-g-12 ui-md-8">
+                <p:dataTable var="m" value="#{mascotaBacking.mascotas}"
+                             paginator="true" rows="8"
+                             emptyMessage="#{msg['mascotas_empty']}">
+
+                    <p:column headerText="#{msg['duenos_col_name']}" filterBy="#{m.nombre}" filterMatchMode="contains">
+                        <h:outputText value="#{m.nombre}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['mascotas_col_species']}">
+                        <h:outputText value="#{m.especie}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['mascotas_col_breed']}">
+                        <h:outputText value="#{m.raza}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['mascotas_col_sex']}">
+                        <h:outputText value="#{m.sexo}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['mascotas_col_weight']}">
+                        <h:outputText value="#{m.pesoKg}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['mascotas_col_color']}">
+                        <h:outputText value="#{m.color}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['mascotas_col_sterilized']}">
+                        <p:tag value="#{m.esterilizado ? msg['yes_label'] : msg['no_label']}"
+                               severity="#{m.esterilizado ? 'success' : 'warning'}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['mascotas_col_owner']}">
+                        <h:outputText value="#{m.dueno.nombre}"/>
+                    </p:column>
+                    <p:column headerText="#{msg['duenos_col_actions']}" width="100" style="text-align: center;">
+                        <p:commandButton icon="pi pi-pencil"
+                                         action="#{mascotaBacking.editar(m)}"
+                                         update="formMascotas"
+                                         styleClass="ui-button-rounded ui-button-success"
+                                         style="margin-right:5px;"
+                                         process="@this"/>
+                        <p:commandButton icon="pi pi-trash"
+                                         action="#{mascotaBacking.eliminar(m)}"
+                                         update="formMascotas"
+                                         styleClass="ui-button-rounded ui-button-danger"
+                                         process="@this">
+                            <p:confirm header="#{msg['duenos_confirm_header']}"
+                                       message="#{msg['mascotas_confirm_msg']}"
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </div>
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+            <p:commandButton value="#{msg['btn_no']}" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+            <p:commandButton value="#{msg['btn_yes_delete']}" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+        </p:confirmDialog>
+
+    </h:form>
+</h:body>
+</f:view>
+</html>
+

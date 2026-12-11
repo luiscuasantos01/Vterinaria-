@@ -1,0 +1,222 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui"
+      lang="#{localeBean.locale.language}">
+<f:view locale="#{localeBean.locale}">
+<h:head>
+    <title>#{msg['hist_page_title']}</title>
+    <style>
+        body { padding: 20px; background-color: #f0f4f8; font-family: Arial, sans-serif; }
+        h2 { color: #1a3c5e; margin-bottom: 16px; }
+        .panel-registro { background: #ffffff; border-radius: 8px; padding: 20px 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 5px solid #2980b9; }
+        .panel-registro h3 { margin-top: 0; color: #2980b9; font-size: 1.1em; }
+        .grid-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; margin-top: 10px; }
+        .grid-form .field { display: flex; flex-direction: column; gap: 4px; }
+        .grid-form .field label { font-size: 0.82em; font-weight: bold; color: #555; }
+        .grid-form .field-wide { grid-column: span 3; }
+        .grid-form .field-double { grid-column: span 2; }
+        .btn-row { margin-top: 14px; display: flex; gap: 10px; }
+        .tabla-container { background: #ffffff; border-radius: 8px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .tabla-container h3 { color: #1a3c5e; margin-top: 0; margin-bottom: 14px; font-size: 1.1em; }
+        .badge-tipo { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.78em; font-weight: bold; background: #d6eaf8; color: #1a5276; }
+        .proximo-control { font-weight: bold; color: #c0392b; }
+        .nombre-mascota { font-size: 1.05em; font-weight: bold; color: #2c3e50; }
+        .texto-secundario { font-size: 0.82em; color: #7f8c8d; }
+    </style>
+</h:head>
+<h:body>
+    <ui:include src="menu.xhtml" />
+    <h2>#{msg['hist_heading']}</h2>
+
+    <h:form id="formHistorial">
+        <p:growl id="msgs" showDetail="true" />
+
+        <div class="panel-registro">
+            <h3>#{msg['hist_panel_title']}</h3>
+            <div class="grid-form">
+
+                <div class="field">
+                    <label>#{msg['hist_pet']}</label>
+                    <p:selectOneMenu id="cmbMascota" value="#{historialBacking.mascotaId}"
+                                     required="true" requiredMessage="#{msg['hist_pet_required']}"
+                                     style="width:100%">
+                        <f:selectItem itemLabel="#{msg['select_option']}" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{mascotaBacking.mascotas}" var="m"
+                                       itemLabel="#{m.nombre}" itemValue="#{m.id}" />
+                    </p:selectOneMenu>
+                </div>
+
+                <div class="field">
+                    <label>#{msg['hist_date']}</label>
+                    <p:datePicker value="#{historialBacking.historial.fecha}"
+                                  pattern="dd/MM/yyyy" style="width:100%" />
+                </div>
+
+                <div class="field">
+                    <label>#{msg['hist_type']}</label>
+                    <p:selectOneMenu value="#{historialBacking.historial.tipoConsulta}" style="width:100%">
+                        <f:selectItem itemLabel="#{msg['select_option']}" itemValue="" />
+                        <f:selectItem itemLabel="#{msg['hist_type_general']}" itemValue="GENERAL" />
+                        <f:selectItem itemLabel="#{msg['hist_type_vaccine']}" itemValue="VACUNACION" />
+                        <f:selectItem itemLabel="#{msg['hist_type_surgery']}" itemValue="CIRUGIA" />
+                        <f:selectItem itemLabel="#{msg['hist_type_emergency']}" itemValue="EMERGENCIA" />
+                        <f:selectItem itemLabel="#{msg['hist_type_control']}" itemValue="CONTROL" />
+                        <f:selectItem itemLabel="#{msg['hist_type_lab']}" itemValue="LABORATORIO" />
+                    </p:selectOneMenu>
+                </div>
+
+                <div class="field field-double">
+                    <label>#{msg['hist_diagnosis']}</label>
+                    <p:inputTextarea value="#{historialBacking.historial.diagnostico}"
+                                     rows="2" style="width:100%; resize:none;" />
+                </div>
+
+                <div class="field">
+                    <label>#{msg['hist_next_control']}</label>
+                    <p:datePicker value="#{historialBacking.historial.proximoControl}"
+                                  pattern="dd/MM/yyyy" style="width:100%" />
+                </div>
+
+                <div class="field field-double">
+                    <label>#{msg['hist_treatment']}</label>
+                    <p:inputTextarea value="#{historialBacking.historial.tratamiento}"
+                                     rows="2" style="width:100%; resize:none;" />
+                </div>
+
+                <div class="field">
+                    <label>#{msg['hist_meds']}</label>
+                    <p:inputTextarea value="#{historialBacking.historial.medicamentos}"
+                                     rows="2" style="width:100%; resize:none;" />
+                </div>
+
+                <div class="field field-wide">
+                    <label>#{msg['hist_notes']}</label>
+                    <p:inputTextarea value="#{historialBacking.historial.observaciones}"
+                                     rows="2" style="width:100%; resize:none;" />
+                </div>
+
+            </div>
+            <div class="btn-row">
+                <p:commandButton value="#{msg['hist_btn_save']}"
+                                 action="#{historialBacking.guardar}"
+                                 update="formHistorial"
+                                 icon="pi pi-save"
+                                 styleClass="ui-button-raised ui-button-success" />
+                <p:commandButton value="#{msg['hist_btn_clear']}"
+                                 action="#{historialBacking.nuevo}"
+                                 process="@this"
+                                 update="formHistorial"
+                                 icon="pi pi-times"
+                                 styleClass="ui-button-raised ui-button-secondary">
+                    <p:resetInput target="formHistorial" />
+                </p:commandButton>
+            </div>
+        </div>
+
+        <div class="tabla-container">
+            <h3>#{msg['hist_list_title']}</h3>
+            <p:dataTable id="tablaHistorial"
+                         var="h"
+                         value="#{historialBacking.historiales}"
+                         paginator="true"
+                         rows="10"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         rowsPerPageTemplate="5,10,20"
+                         emptyMessage="#{msg['hist_empty']}"
+                         sortMode="multiple"
+                         stripedRows="true"
+                         style="width:100%">
+
+                <p:column headerText="#{msg['hist_col_patient']}" width="160"
+                          filterBy="#{h.mascota.nombre}" filterMatchMode="contains"
+                          sortBy="#{h.mascota.nombre}">
+                    <span class="nombre-mascota">
+                        <h:outputText value="#{h.mascota.nombre}" />
+                    </span><br/>
+                    <span class="texto-secundario">
+                        <h:outputText value="#{msg['mascotas_col_owner']}: #{h.usuario.nombre}" />
+                    </span>
+                </p:column>
+
+                <p:column headerText="#{msg['hist_col_date']}" width="100" style="text-align:center" sortBy="#{h.fecha}">
+                    <h:outputText value="#{h.fecha}">
+                        <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="#{msg['hist_col_type']}" width="130" style="text-align:center"
+                          filterBy="#{h.tipoConsulta}" filterMatchMode="contains">
+                    <span class="badge-tipo">
+                        <h:outputText value="#{h.tipoConsulta}" />
+                    </span>
+                </p:column>
+
+                <p:column headerText="#{msg['hist_diagnosis']}">
+                    <h:outputText value="#{h.diagnostico}" />
+                </p:column>
+
+                <p:column headerText="#{msg['hist_treatment']}">
+                    <h:outputText value="#{h.tratamiento}" />
+                </p:column>
+
+                <p:column headerText="#{msg['hist_meds']}" width="160">
+                    <h:outputText value="#{h.medicamentos}" />
+                </p:column>
+
+                <p:column headerText="#{msg['hist_col_notes']}" width="160">
+                    <h:outputText value="#{h.observaciones}" />
+                </p:column>
+
+                <p:column headerText="#{msg['hist_next_control']}" width="115" style="text-align:center"
+                          sortBy="#{h.proximoControl}">
+                    <span class="proximo-control">
+                        <h:outputText value="#{h.proximoControl}">
+                            <f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </span>
+                </p:column>
+
+                <p:column headerText="#{msg['hist_col_created']}" width="120" style="text-align:center"
+                          sortBy="#{h.createdAt}">
+                    <h:outputText value="#{h.createdAt}">
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm" />
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="#{msg['duenos_col_actions']}" width="120" style="text-align:center">
+                    <p:commandButton icon="pi pi-pencil"
+                                     action="#{historialBacking.seleccionar(h)}"
+                                     process="@this"
+                                     update="formHistorial"
+                                     styleClass="ui-button-sm ui-button-raised ui-button-warning"
+                                     style="margin-right:4px" />
+                    <p:commandButton icon="pi pi-trash"
+                                     action="#{historialBacking.eliminar(h)}"
+                                     process="@this"
+                                     update="formHistorial"
+                                     styleClass="ui-button-sm ui-button-raised ui-button-danger">
+                        <p:confirm header="#{msg['duenos_confirm_header']}"
+                                   message="#{msg['hist_confirm_msg']}"
+                                   icon="pi pi-exclamation-triangle" />
+                    </p:commandButton>
+                </p:column>
+
+            </p:dataTable>
+        </div>
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+            <p:commandButton value="#{msg['btn_yes_delete']}" type="button"
+                             styleClass="ui-confirmdialog-yes ui-button-danger" icon="pi pi-check" />
+            <p:commandButton value="#{msg['btn_no']}" type="button"
+                             styleClass="ui-confirmdialog-no" icon="pi pi-times" />
+        </p:confirmDialog>
+
+    </h:form>
+</h:body>
+</f:view>
+</html>
+

@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui"
+      lang="#{localeBean.locale.language}">
+<f:view locale="#{localeBean.locale}">
+<h:head>
+    <title>#{msg['users_page_title']}</title>
+    <style>
+        body { padding: 20px; background-color: #f8f9fa; font-family: Arial, sans-serif; }
+        .panel-admin { border-left: 5px solid #e74c3c !important; }
+    </style>
+</h:head>
+<h:body>
+
+    <ui:include src="menu.xhtml" />
+
+    <h2><i class="pi pi-cog" style="color:#2c3e50; margin-right:8px;"></i>#{msg['users_heading']}</h2>
+
+    <h:form id="formUsuarios">
+        <p:growl id="msgs" showDetail="true"/>
+
+        <div class="ui-g">
+            <div class="ui-g-12 ui-md-4">
+                <p:panel header="#{msg['users_panel_title']}" styleClass="panel-admin">
+                    <h:panelGrid columns="2" cellpadding="5" style="width: 100%;">
+
+                        <p:outputLabel for="nom" value="#{msg['users_name']}"/>
+                        <p:inputText id="nom" value="#{usuarioBacking.usuario.nombre}"
+                                     required="true" style="width:95%"/>
+
+                        <p:outputLabel for="ape" value="#{msg['users_lastname']}"/>
+                        <p:inputText id="ape" value="#{usuarioBacking.usuario.apellido}"
+                                     required="true" style="width:95%"/>
+
+                        <p:outputLabel for="email" value="#{msg['duenos_email']}"/>
+                        <p:inputText id="email" value="#{usuarioBacking.usuario.email}"
+                                     required="true" placeholder="ejemplo@vet.com" style="width:95%">
+                            <f:validateRegex pattern="^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$" />
+                        </p:inputText>
+
+                        <p:outputLabel for="pass" value="#{msg['users_password']}"/>
+                        <p:password id="pass" value="#{usuarioBacking.usuario.password}"
+                                    required="true" toggleMask="true" redisplay="true" style="width:95%"/>
+
+                        <p:outputLabel for="rol" value="#{msg['users_role']}"/>
+                        <p:selectOneMenu id="rol" value="#{usuarioBacking.usuario.rol}"
+                                         required="true" style="width:95%">
+                            <f:selectItem itemLabel="#{msg['users_select_role']}" itemValue="" noSelectionOption="true"/>
+                            <f:selectItem itemLabel="#{msg['users_role_admin']}" itemValue="admin"/>
+                            <f:selectItem itemLabel="#{msg['users_role_vet']}" itemValue="veterinario"/>
+                            <f:selectItem itemLabel="#{msg['users_role_recep']}" itemValue="recepcionista"/>
+                        </p:selectOneMenu>
+
+                    </h:panelGrid>
+
+                    <div style="margin-top:20px; text-align: center;">
+                        <p:commandButton value="#{msg['users_btn_save']}"
+                                         action="#{usuarioBacking.guardar}"
+                                         update="formUsuarios"
+                                         icon="pi pi-user-plus"
+                                         styleClass="ui-button-danger"/>
+                        <p:commandButton value="#{msg['duenos_btn_new']}"
+                                         action="#{usuarioBacking.nuevo}"
+                                         update="formUsuarios"
+                                         icon="pi pi-refresh"
+                                         styleClass="ui-button-secondary"
+                                         style="margin-left:10px;"
+                                         process="@this">
+                            <p:resetInput target="formUsuarios"/>
+                        </p:commandButton>
+                    </div>
+                </p:panel>
+            </div>
+
+            <div class="ui-g-12 ui-md-8">
+                <p:dataTable var="u" value="#{usuarioBacking.usuarios}"
+                             paginator="true" rows="5"
+                             emptyMessage="#{msg['users_empty']}">
+
+                    <p:column headerText="ID" width="50" style="text-align: center;">
+                        <h:outputText value="#{u.id}" />
+                    </p:column>
+
+                    <p:column headerText="#{msg['duenos_col_name']}">
+                        <h:outputText value="#{u.nombre} #{u.apellido}" />
+                    </p:column>
+
+                    <p:column headerText="#{msg['duenos_col_email']}">
+                        <h:outputText value="#{u.email}" />
+                    </p:column>
+
+                    <p:column headerText="#{msg['users_col_role']}">
+                        <p:tag value="#{u.rol}"
+                               severity="#{u.rol == 'admin' ? 'danger' : u.rol == 'veterinario' ? 'success' : 'info'}"/>
+                    </p:column>
+
+                    <p:column headerText="#{msg['duenos_col_actions']}" width="130" style="text-align: center;">
+                        <p:commandButton icon="pi pi-pencil"
+                                         action="#{usuarioBacking.editar(u)}"
+                                         update="formUsuarios"
+                                         styleClass="ui-button-success ui-button-rounded"
+                                         style="margin-right:5px;"
+                                         process="@this"/>
+                        <p:commandButton icon="pi pi-trash"
+                                         action="#{usuarioBacking.eliminar(u)}"
+                                         update="formUsuarios"
+                                         styleClass="ui-button-danger ui-button-rounded"
+                                         process="@this">
+                            <p:confirm header="#{msg['duenos_confirm_header']}"
+                                       message="#{msg['users_confirm_msg']}"
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </div>
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+            <p:commandButton value="#{msg['btn_no']}" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+            <p:commandButton value="#{msg['btn_yes_delete']}" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+        </p:confirmDialog>
+
+    </h:form>
+</h:body>
+</f:view>
+</html>
+
